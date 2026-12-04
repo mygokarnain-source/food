@@ -56,7 +56,15 @@
     .login-sub { font-size: 0.82rem; color: #ccc; margin-bottom: 16px; }
     .spot-badges { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
     .spot-tag { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #ffcc80; font-size: 0.7rem; padding: 3px 9px; border-radius: 20px; }
-    .wa-otp-box { background: rgba(0, 230, 118, 0.12); border: 1px solid rgba(0, 230, 118, 0.45); color: #b9f6ca; padding: 10px; border-radius: 12px; font-size: 0.82rem; margin-bottom: 12px; line-height: 1.4; }
+    .otp-screen-box {
+      background: rgba(0, 230, 118, 0.14); border: 1px solid rgba(0, 230, 118, 0.55);
+      color: #b9f6ca; padding: 14px; border-radius: 14px; font-size: 0.86rem; margin-bottom: 14px; line-height: 1.5;
+    }
+    .otp-code-highlight {
+      display: inline-block; margin-top: 6px; padding: 6px 18px; border-radius: 10px;
+      background: rgba(0, 0, 0, 0.45); border: 1px dashed #00e676;
+      font-size: 1.55rem; font-weight: 800; letter-spacing: 6px; color: #fff;
+    }
 
     /* HEADER & APP */
     header {
@@ -134,7 +142,7 @@
 </div>
 <div class="bg-overlay"></div>
 
-<!-- 1. FREE WHATSAPP OTP LOGIN SCREEN -->
+<!-- 1. ON-SCREEN OTP LOGIN SCREEN (NO WHATSAPP REDIRECT) -->
 <div id="loginScreen" class="login-wrapper">
   <div class="login-card">
     <div class="login-logo">🌊🍛</div>
@@ -151,19 +159,16 @@
     <div id="loginStep1">
       <label>Your Full Name</label>
       <input type="text" id="loginName" maxlength="40" placeholder="Enter your name" />
-      <label>WhatsApp Mobile Number (+91)</label>
-      <input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit WhatsApp number" />
-      <button class="green" style="width:100%; font-size:0.98rem; margin-top:4px;" onclick="sendWhatsAppOtp()">
-        💬 Get Free OTP via WhatsApp →
+      <label>Mobile Number (+91)</label>
+      <input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit mobile number" />
+      <button class="green" style="width:100%; font-size:0.98rem; margin-top:4px;" onclick="generateScreenOtp()">
+        🔐 Get Login OTP →
       </button>
     </div>
 
     <div id="loginStep2" class="hidden">
-      <div id="otpShowBox" class="wa-otp-box"></div>
-      <button type="button" class="sec" style="width:100%; margin-bottom:10px; font-size:0.82rem;" onclick="openWhatsAppOtpAgain()">
-        📲 Re-open WhatsApp to Send OTP
-      </button>
-      <label>Enter 4-Digit Verification OTP</label>
+      <div id="otpShowBox" class="otp-screen-box"></div>
+      <label>Enter the 4-Digit OTP Shown Above</label>
       <input type="tel" id="otpInput" maxlength="4" placeholder="• • • •" style="text-align:center; font-size:1.35rem; letter-spacing:8px; font-weight:bold;" />
       <button class="green" style="width:100%; font-size:1rem;" onclick="verifyOtp()">✅ Verify & Enter Menu</button>
       <p style="margin-top:10px; font-size:0.8rem; color:#aaa; cursor:pointer;" onclick="resetLoginStep()">← Change Mobile Number</p>
@@ -438,7 +443,6 @@
   let detailQty = 1;
   let selectedRating = 5;
   let generatedOtp = "";
-  let lastWaOtpUrl = "";
   let currentUser = JSON.parse(localStorage.getItem('mg_food_user') || 'null');
   let knownOrderIds = new Set();
   let firstLoad = true;
@@ -485,26 +489,22 @@
   }
   initSession();
 
-  window.sendWhatsAppOtp = () => {
+  window.generateScreenOtp = () => {
     const name = document.getElementById('loginName').value.trim();
     const phone = document.getElementById('loginPhone').value.trim();
     if (!name) return alert("Please enter your name.");
-    if (!/^[6-9]\d{9}$/.test(phone)) return alert("Please enter a valid 10-digit WhatsApp number.");
+    if (!/^[6-9]\d{9}$/.test(phone)) return alert("Please enter a valid 10-digit mobile number.");
 
     generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
-    const waText = `🌊 *MyGokarna Food Login*%0A*Name:* ${encodeURIComponent(name)}%0A*Mobile:* ${phone}%0A*Verification OTP:* ${generatedOtp}`;
-    lastWaOtpUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${waText}`;
-
+    document.getElementById('otpInput').value = "";
     document.getElementById('loginStep1').classList.add('hidden');
     document.getElementById('loginStep2').classList.remove('hidden');
     document.getElementById('otpShowBox').innerHTML = `
-      Send the pre-filled message on WhatsApp to verify <strong>+91 ${cleanText(phone)}</strong>.<br/>
-      Your 4-Digit OTP: <strong style="font-size:1.15rem;color:#fff;">${generatedOtp}</strong>
+      Verification OTP for <strong>+91 ${cleanText(phone)}</strong>:<br/>
+      <div class="otp-code-highlight">${generatedOtp}</div>
     `;
-    window.open(lastWaOtpUrl, '_blank');
   };
 
-  window.openWhatsAppOtpAgain = () => { if (lastWaOtpUrl) window.open(lastWaOtpUrl, '_blank'); };
   window.resetLoginStep = () => {
     document.getElementById('loginStep2').classList.add('hidden');
     document.getElementById('loginStep1').classList.remove('hidden');
@@ -512,7 +512,7 @@
 
   window.verifyOtp = () => {
     const entered = document.getElementById('otpInput').value.trim();
-    if (entered !== generatedOtp) return alert("Invalid OTP! Please enter the 4-digit OTP.");
+    if (entered !== generatedOtp) return alert("Invalid OTP! Please enter the 4-digit OTP shown on screen.");
     const name = document.getElementById('loginName').value.trim();
     const phone = document.getElementById('loginPhone').value.trim();
     currentUser = { name, phone };
