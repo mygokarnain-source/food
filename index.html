@@ -88,10 +88,29 @@
     }
     .brand h1 { font-size: 1.15rem; background: linear-gradient(90deg, #ffb74d, #ff6b00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
     .pill-btn { background: rgba(255, 107, 0, 0.18); border: 1px solid var(--primary); color: #ffb74d; padding: 6px 10px; border-radius: 20px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .pill-btn.active-pill { background: var(--primary); color: #fff; }
     .container { max-width: 720px; margin: auto; padding: 12px 12px 95px; }
     .hero-banner { background: linear-gradient(135deg, rgba(255,107,0,0.22), rgba(255,183,77,0.08)); border: 1px solid rgba(255, 152, 0, 0.4); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; text-align: center; }
     .hero-banner h2 { font-size: 0.96rem; color: #ffcc80; margin-bottom: 2px; }
     .hero-banner p { font-size: 0.76rem; color: #ddd; }
+
+    /* PAGE NAVIGATION BARS (SEPARATE PAGES FOR MENU, ORDERS, ADMIN) */
+    .page-nav {
+      display: grid; gap: 6px; margin-bottom: 14px;
+      background: rgba(16, 20, 30, 0.92); padding: 6px; border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .page-nav.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .page-nav.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .nav-tab {
+      text-align: center; padding: 9px 6px; border-radius: 10px;
+      font-size: 0.78rem; font-weight: 700; color: #bbb; cursor: pointer;
+      background: transparent; transition: 0.2s;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #ff6b00, #ff9100);
+      color: #fff; box-shadow: 0 0 12px rgba(255, 107, 0, 0.45);
+    }
 
     /* CATEGORY TABS */
     .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
@@ -112,8 +131,7 @@
     .tap-order { background: rgba(255, 107, 0, 0.2); border: 1px solid var(--primary); color: #ffb74d; font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 8px; }
 
     /* ORDER HISTORY & LIVE TRACKING TIMELINE */
-    .history-section { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
-    .history-title { font-size: 1.05rem; color: #ffb74d; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .history-title { font-size: 1.05rem; color: #ffb74d; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
     .success-banner-box {
       background: rgba(0, 230, 118, 0.14); border: 1px solid #00e676; color: #b9f6ca;
       padding: 8px 10px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; margin: 8px 0;
@@ -228,38 +246,47 @@
   </div>
 </div>
 
-<!-- 2. MAIN APP HEADER & CUSTOMER MENU + ORDER HISTORY -->
+<!-- 2. MAIN APP HEADER & SEPARATE CUSTOMER PAGES -->
 <div id="mainAppWrapper" class="hidden">
   <header>
     <div class="brand">
       <h1>🌊 MyGokarna Food</h1>
     </div>
     <div style="display:flex; gap:6px; align-items:center;">
-      <span class="pill-btn" onclick="scrollToOrders()">📦 My Orders</span>
+      <span id="headerOrdersBtn" class="pill-btn" onclick="switchCustomerPage('orders')">📦 My Orders</span>
       <span class="pill-btn" style="border-color:#666; color:#ccc;" onclick="logoutUser()">Logout</span>
     </div>
   </header>
 
   <div id="customerView" class="container">
-    <div class="hero-banner">
-      <h2 id="welcomeUserText">✨ Welcome to MyGokarna Food</h2>
-      <p>Tap any dish to view 5-star reviews, select quantity & pay via UPI</p>
+    <!-- SEPARATE PAGE TABS FOR CUSTOMER -->
+    <div class="page-nav cols-2">
+      <div id="custTabMenu" class="nav-tab active" onclick="switchCustomerPage('menu')">🍽️ Food Menu</div>
+      <div id="custTabOrders" class="nav-tab" onclick="switchCustomerPage('orders')">📦 My Orders & Tracking</div>
     </div>
 
-    <div id="storeClosedMsg" class="closed-box hidden">🔴 Kitchen is currently offline. Orders will resume soon!</div>
+    <!-- CUSTOMER PAGE 1: FOOD MENU -->
+    <div id="custPageMenu">
+      <div class="hero-banner">
+        <h2 id="welcomeUserText">✨ Welcome to MyGokarna Food</h2>
+        <p>Tap any dish to view 5-star reviews, select quantity & pay via UPI</p>
+      </div>
 
-    <div class="tabs" id="categoryTabs">
-      <div class="tab active" onclick="filterCategory('All', this)">🍽️ All Items</div>
-      <div class="tab" onclick="filterCategory('Breakfast', this)">🌅 Breakfast</div>
-      <div class="tab" onclick="filterCategory('Lunch', this)">☀️ Lunch</div>
-      <div class="tab" onclick="filterCategory('Evening Snacks', this)">☕ Evening Snacks</div>
-      <div class="tab" onclick="filterCategory('Dinner', this)">🌙 Dinner</div>
+      <div id="storeClosedMsg" class="closed-box hidden">🔴 Kitchen is currently offline. Orders will resume soon!</div>
+
+      <div class="tabs" id="categoryTabs">
+        <div class="tab active" onclick="filterCategory('All', this)">🍽️ All Items</div>
+        <div class="tab" onclick="filterCategory('Breakfast', this)">🌅 Breakfast</div>
+        <div class="tab" onclick="filterCategory('Lunch', this)">☀️ Lunch</div>
+        <div class="tab" onclick="filterCategory('Evening Snacks', this)">☕ Evening Snacks</div>
+        <div class="tab" onclick="filterCategory('Dinner', this)">🌙 Dinner</div>
+      </div>
+
+      <div id="menuGrid" class="food-grid">Loading fresh menu...</div>
     </div>
 
-    <div id="menuGrid" class="food-grid">Loading fresh menu...</div>
-
-    <!-- CUSTOMER ORDER HISTORY & LIVE TRACKING SECTION -->
-    <div id="myOrdersSection" class="history-section">
+    <!-- CUSTOMER PAGE 2: MY ORDERS & LIVE TRACKING -->
+    <div id="custPageOrders" class="hidden">
       <div class="history-title">
         <span>📦 My Orders & Live Tracking</span>
         <span style="font-size:0.74rem; color:#00e676;">● Live Updates ON</span>
@@ -381,64 +408,87 @@
   </div>
 </div>
 
-<!-- ADMIN DASHBOARD -->
+<!-- ADMIN DASHBOARD (WITH 4 SEPARATE PAGES/TABS) -->
 <div id="adminView" class="container hidden">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-    <h2 style="color:#ffb74d;">🛠️ Owner Control Panel</h2>
-    <button class="sec" onclick="logoutAdmin()">Exit</button>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <h2 style="color:#ffb74d; font-size:1.15rem;">🛠️ Owner Control Panel</h2>
+    <button class="sec" style="padding:6px 12px;" onclick="logoutAdmin()">Exit</button>
   </div>
 
-  <div class="order-card" style="display:flex; justify-content:space-between; align-items:center;">
-    <div><strong>Kitchen Status:</strong> <span id="adminStoreStatus">OPEN</span></div>
-    <button id="toggleStoreBtn" onclick="toggleStore()">Turn OFF</button>
-  </div>
-
-  <button class="green" style="width:100%; margin-bottom:18px;" onclick="stopAlarm()">🔕 Stop New Order Ringtone</button>
-
-  <h3 style="color:#ffb74d; margin-bottom:10px;">💳 Payment QR Code & UPI Settings</h3>
-  <div class="order-card">
-    <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
-      <img id="adminQrPreview" src="images/qr.png" style="width:75px; height:75px; background:#fff; padding:4px; border-radius:10px; object-fit:contain;" />
-      <div style="font-size:0.8rem; color:#ccc;">
-        Upload QR image in GitHub <strong>images/</strong> folder (e.g. <code>images/qr.png</code>) and update path anytime.
-      </div>
+  <!-- COMPACT KITCHEN STATUS + STOP ALARM BAR -->
+  <div class="order-card" style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; margin-bottom:12px;">
+    <div><strong>Kitchen:</strong> <span id="adminStoreStatus">OPEN</span></div>
+    <div style="display:flex; gap:6px;">
+      <button class="green" style="padding:7px 10px; font-size:0.78rem;" onclick="stopAlarm()">🔕 Stop Alarm</button>
+      <button id="toggleStoreBtn" style="padding:7px 12px; font-size:0.78rem;" onclick="toggleStore()">Turn OFF</button>
     </div>
-    <label>Active UPI ID</label>
-    <input type="text" id="adminUpiIdInput" value="ganapatipatgar307-1@oksbi" />
-    <label>QR Code Image Path (or type AUTO for dynamic bill QR)</label>
-    <input type="text" id="adminQrPathInput" value="images/qr.png" />
-    <button class="green" style="width:100%;" onclick="savePaymentSettings()">💾 Save QR & UPI Settings</button>
   </div>
 
-  <h3 style="color:#ffb74d; margin:18px 0 10px;">📦 Incoming Orders (Verify Payment to Notify Customer)</h3>
-  <div id="adminOrdersList">No orders yet.</div>
-
-  <hr style="border-color:var(--border); margin:24px 0;" />
-
-  <h3 style="color:#ffb74d; margin-bottom:10px;">➕ Add New Food Item</h3>
-  <div class="order-card">
-    <label>Select Meal Category</label>
-    <select id="itemCategory">
-      <option value="Breakfast">🌅 Breakfast</option>
-      <option value="Lunch">☀️ Lunch</option>
-      <option value="Evening Snacks">☕ Evening Snacks</option>
-      <option value="Dinner">🌙 Dinner</option>
-    </select>
-    <label>Food Item Name</label>
-    <input type="text" id="itemName" maxlength="50" placeholder="e.g. Karwar Fish Thali" />
-    <label>Quantity / Portion Size</label>
-    <input type="text" id="itemQtyLabel" maxlength="30" placeholder="e.g. 1 Plate / 2 Pcs" />
-    <label>Price in ₹ (Daily Rate)</label>
-    <input type="number" id="itemPrice" placeholder="e.g. 150" />
-    <label>Max Order Limit per Customer (0 = Unlimited)</label>
-    <input type="number" id="itemMaxLimit" value="10" />
-    <label>Photo File Name (GitHub images folder)</label>
-    <input type="text" id="itemImg" placeholder="e.g. images/img1.jpg" />
-    <button style="width:100%;" onclick="addMenuItem()">➕ Add Item to Menu</button>
+  <!-- 4 SEPARATE ADMIN PAGES NAVIGATION -->
+  <div class="page-nav cols-4">
+    <div id="admTabActive" class="nav-tab active" onclick="switchAdminPage('active')">📦 Live Orders</div>
+    <div id="admTabHistory" class="nav-tab" onclick="switchAdminPage('history')">✅ History</div>
+    <div id="admTabAdd" class="nav-tab" onclick="switchAdminPage('add')">➕ Add Food</div>
+    <div id="admTabManage" class="nav-tab" onclick="switchAdminPage('manage')">✏️ Menu & QR</div>
   </div>
 
-  <h3 style="color:#ffb74d; margin:18px 0 10px;">✏️ Edit Item Name, Rate, Max Limit & Photo</h3>
-  <div id="adminMenuList"></div>
+  <!-- ADMIN PAGE 1: LIVE / ACTIVE INCOMING ORDERS -->
+  <div id="adminPageActive">
+    <h3 style="color:#ffb74d; margin-bottom:10px; font-size:0.98rem;">📦 Active Orders (Verify & Deliver)</h3>
+    <div id="adminActiveOrdersList">No active orders right now.</div>
+  </div>
+
+  <!-- ADMIN PAGE 2: COMPLETED / DELIVERED ORDER HISTORY -->
+  <div id="adminPageHistory" class="hidden">
+    <h3 style="color:#00e676; margin-bottom:10px; font-size:0.98rem;">✅ Delivered Order History</h3>
+    <div id="adminHistoryOrdersList">No delivered orders yet.</div>
+  </div>
+
+  <!-- ADMIN PAGE 3: ADD NEW FOOD ITEM -->
+  <div id="adminPageAdd" class="hidden">
+    <h3 style="color:#ffb74d; margin-bottom:10px; font-size:0.98rem;">➕ Add New Food Item</h3>
+    <div class="order-card">
+      <label>Select Meal Category</label>
+      <select id="itemCategory">
+        <option value="Breakfast">🌅 Breakfast</option>
+        <option value="Lunch">☀️ Lunch</option>
+        <option value="Evening Snacks">☕ Evening Snacks</option>
+        <option value="Dinner">🌙 Dinner</option>
+      </select>
+      <label>Food Item Name</label>
+      <input type="text" id="itemName" maxlength="50" placeholder="e.g. Karwar Fish Thali" />
+      <label>Quantity / Portion Size</label>
+      <input type="text" id="itemQtyLabel" maxlength="30" placeholder="e.g. 1 Plate / 2 Pcs" />
+      <label>Price in ₹ (Daily Rate)</label>
+      <input type="number" id="itemPrice" placeholder="e.g. 150" />
+      <label>Max Order Limit per Customer (0 = Unlimited)</label>
+      <input type="number" id="itemMaxLimit" value="10" />
+      <label>Photo File Name (GitHub images folder)</label>
+      <input type="text" id="itemImg" placeholder="e.g. images/img1.jpg" />
+      <button style="width:100%;" onclick="addMenuItem()">➕ Add Item to Menu</button>
+    </div>
+  </div>
+
+  <!-- ADMIN PAGE 4: EDIT MENU & PAYMENT QR SETTINGS -->
+  <div id="adminPageManage" class="hidden">
+    <h3 style="color:#ffb74d; margin-bottom:10px; font-size:0.98rem;">💳 Payment QR Code & UPI Settings</h3>
+    <div class="order-card">
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+        <img id="adminQrPreview" src="images/qr.png" style="width:70px; height:70px; background:#fff; padding:4px; border-radius:10px; object-fit:contain;" />
+        <div style="font-size:0.78rem; color:#ccc;">
+          Upload QR image in GitHub <strong>images/</strong> folder (e.g. <code>images/qr.png</code>).
+        </div>
+      </div>
+      <label>Active UPI ID</label>
+      <input type="text" id="adminUpiIdInput" value="ganapatipatgar307-1@oksbi" />
+      <label>QR Code Image Path (or type AUTO for dynamic bill QR)</label>
+      <input type="text" id="adminQrPathInput" value="images/qr.png" />
+      <button class="green" style="width:100%;" onclick="savePaymentSettings()">💾 Save QR & UPI Settings</button>
+    </div>
+
+    <h3 style="color:#ffb74d; margin:16px 0 10px; font-size:0.98rem;">✏️ Edit Menu Items</h3>
+    <div id="adminMenuList"></div>
+  </div>
 </div>
 
 <script type="module">
@@ -499,8 +549,32 @@
 
   const alarm = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
   alarm.loop = true;
-
   const pingSound = new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+
+  /* CUSTOMER PAGE SWITCHER */
+  window.switchCustomerPage = (page) => {
+    const isMenu = page === 'menu';
+    document.getElementById('custPageMenu').classList.toggle('hidden', !isMenu);
+    document.getElementById('custPageOrders').classList.toggle('hidden', isMenu);
+    document.getElementById('custTabMenu').classList.toggle('active', isMenu);
+    document.getElementById('custTabOrders').classList.toggle('active', !isMenu);
+    document.getElementById('headerOrdersBtn').classList.toggle('active-pill', !isMenu);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  /* ADMIN PAGE SWITCHER */
+  window.switchAdminPage = (page) => {
+    document.getElementById('adminPageActive').classList.toggle('hidden', page !== 'active');
+    document.getElementById('adminPageHistory').classList.toggle('hidden', page !== 'history');
+    document.getElementById('adminPageAdd').classList.toggle('hidden', page !== 'add');
+    document.getElementById('adminPageManage').classList.toggle('hidden', page !== 'manage');
+
+    document.getElementById('admTabActive').classList.toggle('active', page === 'active');
+    document.getElementById('admTabHistory').classList.toggle('active', page === 'history');
+    document.getElementById('admTabAdd').classList.toggle('active', page === 'add');
+    document.getElementById('admTabManage').classList.toggle('active', page === 'manage');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   function showCustomerNotification(title, body) {
     const toast = document.getElementById('liveToast');
@@ -513,11 +587,6 @@
     }
   }
   window.hideToast = () => document.getElementById('liveToast').classList.add('hidden');
-
-  window.scrollToOrders = () => {
-    const el = document.getElementById('myOrdersSection');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
 
   onValue(ref(db, 'settings/payment'), (snap) => {
     const val = snap.val();
@@ -601,7 +670,7 @@
     initSession();
   };
 
-  /* LIVE LISTENER FOR ALL ORDERS (UPDATES CUSTOMER HISTORY + NOTIFICATIONS IN REAL TIME) */
+  /* LIVE LISTENER FOR ALL ORDERS */
   onValue(ref(db, 'orders'), (snap) => {
     allOrdersData = snap.val() || {};
     if (currentUser && currentUser.phone) {
@@ -629,21 +698,19 @@
       const o = allOrdersData[id];
       const stateKey = `${o.paymentConfirmed}_${o.status}`;
 
-      // Trigger Live Notification when Owner updates status
       if (initialCustomerOrdersLoaded && lastNotifiedStates[id] && lastNotifiedStates[id] !== stateKey) {
         if (o.paymentConfirmed && o.status === 'Order Confirmed & Preparing') {
           showCustomerNotification("🎉 Order Placed Successfully!", `Payment verified for ${o.itemsList}. Kitchen is preparing your food!`);
         } else if (o.status === 'Preparing Food') {
           showCustomerNotification("🍳 Preparing Your Food!", `Chef has started preparing: ${o.itemsList}`);
         } else if (o.status === 'Out for Delivery') {
-          showCustomerNotification("🛵 Order Out for Delivery!", `Your order (${o.itemsList}) is on the way to your location!`);
+          showCustomerNotification("🛵 Order Out for Delivery!", `Your order (${o.itemsList}) is on the way!`);
         } else if (o.status === 'Delivered') {
-          showCustomerNotification("🎉 Order Delivered!", `Your order (${o.itemsList}) has been delivered. Enjoy your meal!`);
+          showCustomerNotification("🎉 Order Delivered!", `Your order (${o.itemsList}) has been delivered. Enjoy!`);
         }
       }
       lastNotifiedStates[id] = stateKey;
 
-      // Determine step progress (1 to 4)
       let stepNum = 0;
       if (o.paymentConfirmed) {
         stepNum = 1;
@@ -987,7 +1054,7 @@
     updateCartBar();
     renderMenu();
     closeModal('checkoutModal');
-    scrollToOrders();
+    switchCustomerPage('orders');
     window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${msg}`, '_blank');
   };
 
@@ -1004,6 +1071,7 @@
       document.getElementById('customerView').classList.add('hidden');
       document.getElementById('cartBar').classList.add('hidden');
       document.getElementById('adminView').classList.remove('hidden');
+      switchAdminPage('active');
       renderAdminMenu();
       renderAdminOrders();
     } else {
@@ -1016,6 +1084,7 @@
     stopAlarm();
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('customerView').classList.remove('hidden');
+    switchCustomerPage('menu');
     initSession();
   };
 
@@ -1024,8 +1093,14 @@
 
   function renderAdminOrders() {
     if (!isAdmin) return;
-    const list = document.getElementById('adminOrdersList');
-    list.innerHTML = "";
+    const activeList = document.getElementById('adminActiveOrdersList');
+    const historyList = document.getElementById('adminHistoryOrdersList');
+    activeList.innerHTML = "";
+    historyList.innerHTML = "";
+
+    let activeCount = 0;
+    let historyCount = 0;
+
     Object.keys(allOrdersData).reverse().forEach(id => {
       const o = allOrdersData[id];
       if (!firstLoad && !knownOrderIds.has(id) && !o.paymentConfirmed && isAdmin) {
@@ -1033,7 +1108,9 @@
       }
       knownOrderIds.add(id);
 
-      list.innerHTML += `
+      const isDelivered = o.status === 'Delivered';
+
+      const cardHtml = `
         <div class="order-card" style="border-color:${o.paymentConfirmed ? '#00e676' : '#ff9800'}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong>${cleanText(o.name)} (${cleanText(o.phone)})</strong>
@@ -1041,22 +1118,41 @@
               ${o.paymentConfirmed ? cleanText(o.status) : 'Verify Payment'}
             </span>
           </div>
+          <p style="font-size:0.74rem; color:#999; margin-top:2px;">🕒 ${cleanText(o.time || '')} ${o.date ? '• ' + cleanText(o.date) : ''}</p>
           <p style="margin:6px 0;color:#fff;">🍽️ ${cleanText(o.itemsList)}</p>
           <p style="color:#00e676;">💰 <strong>₹${Number(o.total)}</strong> | UPI UTR: <strong>${cleanText(o.utr)}</strong></p>
           <p style="font-size:0.85rem;color:#ccc;margin-top:4px;">📍 ${cleanText(o.address)} ${o.gpsLink ? `<a href="${cleanText(o.gpsLink)}" target="_blank" style="color:#ffb74d;">[Open Map]</a>` : ''}</p>
           <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
             ${!o.paymentConfirmed
-              ? `<button class="green" onclick="confirmPayment('${cleanText(id)}')">💳 Confirm Payment & Notify Customer</button>`
-              : `<button onclick="setOrderStatus('${cleanText(id)}', 'Preparing Food')">🍳 Preparing</button>
-                 <button class="sec" onclick="setOrderStatus('${cleanText(id)}', 'Out for Delivery')">🛵 Out for Delivery</button>
-                 <button class="green" onclick="setOrderStatus('${cleanText(id)}', 'Delivered')">🎉 Delivered</button>`
+              ? `<button class="green" onclick="confirmPayment('${cleanText(id)}')">💳 Confirm Payment & Notify</button>`
+              : (!isDelivered
+                  ? `<button onclick="setOrderStatus('${cleanText(id)}', 'Preparing Food')">🍳 Preparing</button>
+                     <button class="sec" onclick="setOrderStatus('${cleanText(id)}', 'Out for Delivery')">🛵 Out for Delivery</button>
+                     <button class="green" onclick="setOrderStatus('${cleanText(id)}', 'Delivered')">🎉 Delivered</button>`
+                  : `<button class="danger" style="padding:6px 10px; font-size:0.78rem;" onclick="deleteOrderRecord('${cleanText(id)}')">🗑️ Delete Record</button>`)
             }
             <a href="tel:${cleanText(o.phone)}"><button class="sec">📞 Call</button></a>
           </div>
         </div>`;
+
+      if (isDelivered) {
+        historyList.innerHTML += cardHtml;
+        historyCount++;
+      } else {
+        activeList.innerHTML += cardHtml;
+        activeCount++;
+      }
     });
+
+    if (!activeCount) activeList.innerHTML = "<p style='color:#999;font-size:0.85rem;'>No active orders right now.</p>";
+    if (!historyCount) historyList.innerHTML = "<p style='color:#999;font-size:0.85rem;'>No delivered orders yet.</p>";
     firstLoad = false;
   }
+
+  window.deleteOrderRecord = (id) => {
+    if (!isAdmin) return;
+    if (confirm("Delete this completed order record?")) remove(ref(db, `orders/${id}`));
+  };
 
   window.confirmPayment = (id) => {
     if (!isAdmin) return;
@@ -1084,6 +1180,7 @@
     document.getElementById('itemPrice').value = "";
     document.getElementById('itemImg').value = "";
     alert("Item Added!");
+    switchAdminPage('manage');
   };
 
   function renderAdminMenu() {
