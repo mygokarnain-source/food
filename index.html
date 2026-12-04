@@ -410,12 +410,6 @@
     }[ch]));
   }
 
-  async function sha256(text) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  const ADMIN_PIN_HASH = "e5a1df5d89e14162c85217505d0217b434003c3c946134b29209f565654e9649";
-
   const firebaseConfig = {
     apiKey: "AIzaSyBnrr2NO9qp5nVh7mtOUX75TsXaBwtCFA",
     authDomain: "foodmygokarna.firebaseapp.com",
@@ -862,18 +856,12 @@
     });
   };
 
-  window.openAdminLogin = async () => {
-    const lockUntil = Number(localStorage.getItem('mg_admin_lock') || 0);
-    if (Date.now() < lockUntil) {
-      const minsLeft = Math.ceil((lockUntil - Date.now()) / 60000);
-      return alert(`Security Lock Active! Try again after ${minsLeft} minute(s).`);
-    }
-
+  window.openAdminLogin = () => {
     const pin = prompt("Enter Owner Security PIN:");
     if (pin === null) return;
 
-    const hashedInput = await sha256(pin.trim());
-    if (hashedInput === ADMIN_PIN_HASH) {
+    if (pin.trim().toUpperCase() === "GSGH581344") {
+      localStorage.removeItem('mg_admin_lock');
       localStorage.removeItem('mg_admin_tries');
       isAdmin = true;
       document.getElementById('loginScreen').classList.add('hidden');
@@ -884,15 +872,7 @@
       renderAdminMenu();
       listenAdminOrders();
     } else {
-      const tries = Number(localStorage.getItem('mg_admin_tries') || 0) + 1;
-      localStorage.setItem('mg_admin_tries', tries);
-      if (tries >= 3) {
-        localStorage.setItem('mg_admin_lock', Date.now() + 5 * 60 * 1000);
-        localStorage.removeItem('mg_admin_tries');
-        alert("3 Wrong PIN attempts! Admin locked for 5 minutes.");
-      } else {
-        alert(`Wrong PIN! (${3 - tries} attempt(s) left)`);
-      }
+      alert("Wrong PIN!");
     }
   };
 
