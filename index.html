@@ -414,7 +414,7 @@
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
-  const ADMIN_PIN_HASH = "0823d28640b99044405600a7cf8ee47aa9c85e2a00bb2a2bcdd69c77f0bc9646";
+  const ADMIN_PIN_HASH = "e5a1df5d89e14162c85217505d0217b434003c3c946134b29209f565654e9649";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBnrr2NO9qp5nVh7mtOUX75TsXaBwtCFA",
@@ -872,7 +872,7 @@
     const pin = prompt("Enter Owner Security PIN:");
     if (pin === null) return;
 
-    const hashedInput = await sha256(pin);
+    const hashedInput = await sha256(pin.trim());
     if (hashedInput === ADMIN_PIN_HASH) {
       localStorage.removeItem('mg_admin_tries');
       isAdmin = true;
