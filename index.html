@@ -414,7 +414,7 @@
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
-  const ADMIN_PIN_HASH = "f80159843140044b6d4bc3127143b5b58a08a18b989d1323b90794303e0d3d29";
+  const ADMIN_PIN_HASH = "0823d28640b99044405600a7cf8ee47aa9c85e2a00bb2a2bcdd69c77f0bc9646";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBnrr2NO9qp5nVh7mtOUX75TsXaBwtCFA",
@@ -1061,4 +1061,3 @@
 </script>
 </body>
 </html>
-
